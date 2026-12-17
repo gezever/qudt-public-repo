@@ -186,7 +186,7 @@ unit:J-PER-CentiM2-DAY
   qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-3D0 ;
   qudt:hasQuantityKind quantitykind:EnergyFluenceRate ;
   qudt:hasQuantityKind quantitykind:Irradiance ;
-  qudt:hasQuantityKind quantitykind:RadiantEmmitance ;
+  qudt:hasQuantityKind quantitykind:RadiantExitance ;
   qudt:hasQuantityKind quantitykind:RadiantFluenceRate ;
   qudt:hasQuantityKind quantitykind:Radiosity ;
   qudt:ucumCode "J.cm-2.d-1"^^qudt:UCUMcs ;
@@ -247,8 +247,7 @@ unit:K-PER-M
   qudt:hasDimensionVector qkdv:A0E0L-1I0M0H1T0D0 ;
   qudt:ucumCode "K.m-1"^^qudt:UCUMcs ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/vocab/unit> ;
-  rdfs:label "Degrees Kelvin per metre"@en ;
-  rdfs:label "Kelvins per metre"@en .
+  rdfs:label "Kelvin per metre"@en .
 
 unit:K-SEC
   a qudt:Unit ;
@@ -979,15 +978,14 @@ unit:NUM-PER-HA
 
 unit:NUM-PER-HR
   a qudt:Unit ;
-  dct:description "Unavailable."@en ;
   dct:description "Unavailable"@en ;
+  dct:description "Unavailable."@en ;
   qudt:conversionMultiplier 2.77777777777778E-4 ;
   qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T-1D0 ;
   qudt:hasQuantityKind quantitykind:Frequency ;
   qudt:ucumCode "{#}.h-1"^^qudt:UCUMcs ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/vocab/unit> ;
-  rdfs:label "Number per hour"@en ;
-  rdfs:label "Number per individual per hour"@en .
+  rdfs:label "Number per hour"@en .
 
 unit:NUM-PER-HectoGM
   a qudt:Unit ;

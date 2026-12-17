@@ -4,16 +4,20 @@
 name: CI Build
 
 on:
-  pull_request_target:
+  # a merge to main is a push; it publishes the snapshot release. GitHub blocks pull_request_target on public repos.
+  push:
     branches:
       - main
-    types:
-      - closed
   pull_request:
     branches:
       - main
   workflow_dispatch:
     inputs:
+      base_ref:
+        description: 'Branch to compare against. Default is main. For stacked branches, enter the parent branch name.'
+        required: false
+        default: 'main'
+        type: string
       force_snapshot_release:
         description: 'Update the snapshot release on github'
         required: false
@@ -21,21 +25,43 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - name: Set up JDK 17
-      uses: actions/setup-java@v3
+    - uses: actions/checkout@v5
+    - name: Set up JDK 25
+      uses: actions/setup-java@v5.6.0
       with:
-        java-version: '17'
+        java-version: '25'
         distribution: 'temurin'
         cache: maven
 
 
     - name: Check if a snapshot release should be made and set environment variable
-      run: echo "MAKE_SNAPSHOT_RELEASE=${{ inputs.force_snapshot_release || (github.event.pull_request.base.ref == 'main' && github.event.action == 'closed' && github.event.pull_request.merged == true) }}" >> $GITHUB_ENV
+      run: echo "MAKE_SNAPSHOT_RELEASE=${{ inputs.force_snapshot_release || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}" >> $GITHUB_ENV
+
+    # We always compare a branch under test against its base branch before building.
+    # The workflow supports three shapes of event:
+    # 1. workflow_dispatch: compare the checked-out HEAD against origin/<base_ref>.
+    # 2. pull_request from the same repository: compare origin/<base> to origin/<head>.
+    # 3. pull_request from a fork: compare origin/<base> to refs/remotes/fork/<head>.
+    #
+    # The key constraint is that GitHub Actions may check out a real local branch for
+    # manual runs. Because of that, we avoid fetches like head:head, which can fail when
+    # the destination branch is currently checked out. Instead, we fetch into remote-
+    # tracking refs and diff those refs explicitly.
+    - name: Determine comparison refs
+      env:
+        PR_HEAD_REF: ${{ github.head_ref }}
+      run: |
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          echo "BASE_REF=${{ inputs.base_ref || 'main' }}" >> $GITHUB_ENV
+          echo "HEAD_REF=${{ github.ref_name }}" >> $GITHUB_ENV
+          echo "DIFF_HEAD=HEAD" >> $GITHUB_ENV
+        else
+          echo "BASE_REF=${{ github.base_ref }}" >> $GITHUB_ENV
+          echo "HEAD_REF=$PR_HEAD_REF" >> $GITHUB_ENV
+        fi
 
       # configure git
     - name: setup git config
@@ -45,23 +71,36 @@ jobs:
 
     - name: Fetch branches (unless PR was merged)
       if: ${{ env.MAKE_SNAPSHOT_RELEASE == 'false' }}
+      env:
+        PR_FORK_HEAD_REF: ${{ github.event.pull_request.head.ref }}
       run: |
-        # as we aren't building main, let's fetch it
-        git fetch origin ${{ github.base_ref }}:${{ github.base_ref }}
-        if [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
-          # Fetch from contributor’s fork
+        # Always fetch the base branch into a remote-tracking ref so later steps can
+        # diff against a stable name regardless of how checkout represented HEAD.
+        git fetch origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+        echo "DIFF_BASE=refs/remotes/origin/$BASE_REF" >> $GITHUB_ENV
+
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          # Manual runs already have the target branch checked out. Keep using HEAD
+          # instead of fetching into the same local branch name.
+          true
+        elif [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
+          # PR from a contributor fork: fetch the contributor branch into a named
+          # remote-tracking ref so we can compare it without touching local branches.
           git remote add fork ${{ github.event.pull_request.head.repo.clone_url }}
-          git fetch fork ${{ github.event.pull_request.head.ref }}:${{ github.head_ref }}
+          git fetch fork "$PR_FORK_HEAD_REF:refs/remotes/fork/$HEAD_REF"
+          echo "DIFF_HEAD=refs/remotes/fork/$HEAD_REF" >> $GITHUB_ENV
         else
-          # Fetch from the same repo
-          git fetch origin ${{ github.head_ref }}:${{ github.head_ref }}
+          # PR from the same repository: fetch the source branch into origin/<head>
+          # and compare the two remote-tracking refs.
+          git fetch origin "$HEAD_REF:refs/remotes/origin/$HEAD_REF"
+          echo "DIFF_HEAD=refs/remotes/origin/$HEAD_REF" >> $GITHUB_ENV
         fi
 
     - name: Fail if src/main has changes but CHANGELOG.md does not (unless PR was merged)
       if: ${{ env.MAKE_SNAPSHOT_RELEASE == 'false' }}
       run: |
         set -e
-        CHANGED_FILES=$(git diff --name-only ${{ github.base_ref }} ${{ github.head_ref }})
+        CHANGED_FILES=$(git diff --name-only "$DIFF_BASE" "$DIFF_HEAD")
         if echo "$CHANGED_FILES" | grep -q '^src/main' && ! echo "$CHANGED_FILES" | grep -q '^CHANGELOG.md$'; then
           echo "Directory src/main changed without an update of CHANGELOG.md, this is not allowed. Please update CHANGELOG.md"
           exit 1
@@ -99,12 +138,12 @@ jobs:
 
     - name: Make Release Body
       if: ${{ env.MAKE_SNAPSHOT_RELEASE  == 'true' }}
+      env:
+        CHANGELOG_BODY: ${{ steps.get-changelog.outputs.changelog }}
       run: |
         cat src/build/snapshot-release/release-body-header.md > target/release-body.md
         echo "# Changes" >> target/release-body.md
-        cat <<'EOF' >> target/release-body.md 
-        ${{ steps.get-changelog.outputs.changelog }}
-        EOF
+        printf '%s\n' "$CHANGELOG_BODY" >> target/release-body.md
         cat src/build/snapshot-release/release-body-footer.md >> target/release-body.md        
 
     # Make github release
@@ -117,3 +156,27 @@ jobs:
         body_path: target/release-body.md
         files: target/qudt-public-repo-*.zip
         prerelease: true
+
+    # the OWL schemas are derived from the SHACL schemas by hand; a fresh derivation must reproduce the committed files.
+    # A pull request is checked only if it touches a derivation input, so an unrelated PR never fails for someone else's
+    # schema. A merged PR is always checked, last, so that a stale main fails the run without holding back the snapshot.
+    - name: Fail if the derived OWL schemas are out of date
+      run: |
+        if [ "$MAKE_SNAPSHOT_RELEASE" = "false" ]; then
+          CHANGED_FILES=$(git diff --name-only "$DIFF_BASE" "$DIFF_HEAD")
+          if ! printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/main/rdf/schema/|src/build/schema-derivation-config/|pom\.xml$|\.github/workflows/maven\.yml$)'; then
+            echo "No OWL derivation input changed; skipping."
+            exit 0
+          fi
+        fi
+        mvn -q -Powl-schema-derive antrun:run@derive-owl-schema
+        mvn -q -Powl-datatypes-derive antrun:run@derive-owl-datatypes-schema
+        mvn -q -Powl-coordinates-derive antrun:run@derive-owl-coordinates-schema
+        if ! git diff --exit-code --stat -- src/main/rdf/schema/; then
+          if [ "$MAKE_SNAPSHOT_RELEASE" = "false" ]; then
+            echo "::error::The committed OWL schemas differ from a fresh derivation of the SHACL schemas. Run the 'Re-derive OWL schemas' Action on branch '$HEAD_REF' (in your fork, if this pull request comes from one), then close and reopen this pull request to re-run this check. With Maven installed, you can instead run the derive commands under OWL SCHEMA DERIVATION in pom.xml and commit the result."
+          else
+            echo "::error::The OWL schemas on main differ from a fresh derivation of the SHACL schemas. Create a branch off main, run the 'Re-derive OWL schemas' Action on it, and open a pull request."
+          fi
+          exit 1
+        fi

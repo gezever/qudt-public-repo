@@ -13,7 +13,6 @@
 <http://qudt.org/$$QUDT_VERSION$$/vocab/soqk>
   a owl:Ontology ;
   owl:imports <http://qudt.org/$$QUDT_VERSION$$/schema/facade/qudt> ;
-  owl:imports <http://qudt.org/$$QUDT_VERSION$$/vocab/quantitykind> ;
   owl:imports <http://qudt.org/$$QUDT_VERSION$$/vocab/sou> ;
   owl:versionInfo "Created with TopBraid Composer" ;
   rdfs:label "QUDT VOCAB Systems of Quantity Kinds Release $$QUDT_VERSION$$" ;
@@ -67,14 +66,14 @@ soqk:CGS
 
 soqk:CGS-EMU
   a qudt:SystemOfQuantityKinds ;
-  dcterms:description "The electromagnetic system of units is used to measure electrical quantities of electric charge, current, and voltage, within the centimeter gram second (or \"CGS\") metric system of units. In electromagnetic units, electric current is derived the CGS base units length, mass, and time by solving Ampere's Law (expressing the force between two parallel conducting wires) for current and setting the constant of proportionality (k_m) equal to unity. Thus, in the CGS-EMU system, electric current is derived from length, mass, and time."^^rdf:HTML ;
+  dcterms:description "The electromagnetic system of units is used to measure electrical quantities of electric charge, current, and voltage, within the centimeter gram second (or \"CGS\") metric system of units. In electromagnetic units, electric current is derived the CGS base units length, mass, and time by solving Ampere's Law (expressing the force between two parallel conducting wires) for current and setting the constant of proportionality (k_m) equal to unity. Thus, in the CGS-EMU system, electric current is derived from length, mass, and time." ;
   qudt:hasBaseQuantityKind quantitykind:Dimensionless ;
   qudt:hasBaseQuantityKind quantitykind:Length ;
   qudt:hasBaseQuantityKind quantitykind:Mass ;
   qudt:hasBaseQuantityKind quantitykind:Time ;
   qudt:hasQuantityKind quantitykind:Length ;
   qudt:hasUnitSystem sou:CGS-EMU ;
-  qudt:systemDerivedQuantityKind quantitykind:AuxillaryMagneticField ;
+  qudt:systemDerivedQuantityKind quantitykind:AuxiliaryMagneticField ;
   qudt:systemDerivedQuantityKind quantitykind:Capacitance ;
   qudt:systemDerivedQuantityKind quantitykind:ElectricCharge ;
   qudt:systemDerivedQuantityKind quantitykind:ElectricConductivity ;
@@ -104,14 +103,14 @@ soqk:CGS-EMU
 
 soqk:CGS-ESU
   a qudt:SystemOfQuantityKinds ;
-  dcterms:description "The electrostatic system of units is used to measure electrical quantities of electric charge, current, and voltage within the centimeter gram second (or \"CGS\") metric system of units. In electrostatic units, electric charge is derived from Coulomb's Law (expressing the force exerted between two charged particles separated by a distance) by solving for electric charge and setting the constant of proportionality (k_s) equal to unity. Thus, in electrostatic units, the dimensionality of electric charge is derived from the base CGS quantities of length, mass, and time."^^rdf:HTML ;
+  dcterms:description "The electrostatic system of units is used to measure electrical quantities of electric charge, current, and voltage within the centimeter gram second (or \"CGS\") metric system of units. In electrostatic units, electric charge is derived from Coulomb's Law (expressing the force exerted between two charged particles separated by a distance) by solving for electric charge and setting the constant of proportionality (k_s) equal to unity. Thus, in electrostatic units, the dimensionality of electric charge is derived from the base CGS quantities of length, mass, and time." ;
   qudt:hasBaseQuantityKind quantitykind:Dimensionless ;
   qudt:hasBaseQuantityKind quantitykind:Length ;
   qudt:hasBaseQuantityKind quantitykind:Mass ;
   qudt:hasBaseQuantityKind quantitykind:Time ;
   qudt:hasQuantityKind quantitykind:Length ;
   qudt:hasUnitSystem sou:CGS-ESU ;
-  qudt:systemDerivedQuantityKind quantitykind:AuxillaryMagneticField ;
+  qudt:systemDerivedQuantityKind quantitykind:AuxiliaryMagneticField ;
   qudt:systemDerivedQuantityKind quantitykind:Capacitance ;
   qudt:systemDerivedQuantityKind quantitykind:ElectricCharge ;
   qudt:systemDerivedQuantityKind quantitykind:ElectricCurrent ;
@@ -146,7 +145,7 @@ soqk:CGS-Gauss
   qudt:hasBaseQuantityKind quantitykind:Time ;
   qudt:hasQuantityKind quantitykind:Length ;
   qudt:hasUnitSystem sou:CGS-GAUSS ;
-  qudt:systemDerivedQuantityKind quantitykind:AuxillaryMagneticField ;
+  qudt:systemDerivedQuantityKind quantitykind:AuxiliaryMagneticField ;
   qudt:systemDerivedQuantityKind quantitykind:Capacitance ;
   qudt:systemDerivedQuantityKind quantitykind:ElectricCharge ;
   qudt:systemDerivedQuantityKind quantitykind:ElectricCurrent ;
@@ -223,7 +222,7 @@ soqk:IMPERIAL
 
 soqk:ISQ
   a qudt:SystemOfQuantityKinds ;
-  dcterms:description "The ISO 80000 standards were prepared by Technical Committee ISO/TC 12, Quantities and units in co-operation with IEC/TC 25, Quantities and units."^^rdf:HTML ;
+  dcterms:description "The ISO 80000 standards were prepared by Technical Committee ISO/TC 12, Quantities and units in co-operation with IEC/TC 25, Quantities and units." ;
   qudt:hasBaseQuantityKind quantitykind:AmountOfSubstance ;
   qudt:hasBaseQuantityKind quantitykind:ElectricCurrent ;
   qudt:hasBaseQuantityKind quantitykind:Length ;
@@ -231,6 +230,7 @@ soqk:ISQ
   qudt:hasBaseQuantityKind quantitykind:Mass ;
   qudt:hasBaseQuantityKind quantitykind:ThermodynamicTemperature ;
   qudt:hasBaseQuantityKind quantitykind:Time ;
+  qudt:hasQuantityKind quantitykind:Absorbance ;
   qudt:hasQuantityKind quantitykind:Absorptance ;
   qudt:hasQuantityKind quantitykind:AcousticImpedance ;
   qudt:hasQuantityKind quantitykind:Action ;
@@ -275,7 +275,6 @@ soqk:ISQ
   qudt:hasQuantityKind quantitykind:EinsteinTransitionProbability ;
   qudt:hasQuantityKind quantitykind:ElectricCharge ;
   qudt:hasQuantityKind quantitykind:ElectricChargeDensity ;
-  qudt:hasQuantityKind quantitykind:ElectricChargeLinearDensity ;
   qudt:hasQuantityKind quantitykind:ElectricChargeSurfaceDensity ;
   qudt:hasQuantityKind quantitykind:ElectricChargeVolumeDensity ;
   qudt:hasQuantityKind quantitykind:ElectricConductivity ;
@@ -329,13 +328,14 @@ soqk:ISQ
   qudt:hasQuantityKind quantitykind:LengthByForce ;
   qudt:hasQuantityKind quantitykind:LinearAbsorptionCoefficient ;
   qudt:hasQuantityKind quantitykind:LinearAttenuationCoefficient ;
+  qudt:hasQuantityKind quantitykind:LinearElectricChargeDensity ;
   qudt:hasQuantityKind quantitykind:LinearElectricCurrentDensity ;
   qudt:hasQuantityKind quantitykind:LinearExpansionCoefficient ;
   qudt:hasQuantityKind quantitykind:LinearMomentum ;
   qudt:hasQuantityKind quantitykind:LinearStrain ;
   qudt:hasQuantityKind quantitykind:LogarithmicFrequencyInterval ;
   qudt:hasQuantityKind quantitykind:LossFactor ;
-  qudt:hasQuantityKind quantitykind:LuminousEmittance ;
+  qudt:hasQuantityKind quantitykind:LuminousExitance ;
   qudt:hasQuantityKind quantitykind:LuminousIntensity ;
   qudt:hasQuantityKind quantitykind:MagneticAreaMoment ;
   qudt:hasQuantityKind quantitykind:MagneticDipoleMoment ;
@@ -343,7 +343,7 @@ soqk:ISQ
   qudt:hasQuantityKind quantitykind:MagneticFluxDensity ;
   qudt:hasQuantityKind quantitykind:MagneticMoment ;
   qudt:hasQuantityKind quantitykind:MagneticPolarization ;
-  qudt:hasQuantityKind quantitykind:MagneticSusceptability ;
+  qudt:hasQuantityKind quantitykind:MagneticSusceptibility ;
   qudt:hasQuantityKind quantitykind:MagneticTension ;
   qudt:hasQuantityKind quantitykind:MagneticVectorPotential ;
   qudt:hasQuantityKind quantitykind:Magnetization ;
@@ -480,7 +480,6 @@ soqk:ISQ
   qudt:hasQuantityKind quantitykind:TotalCurrentDensity ;
   qudt:hasQuantityKind quantitykind:TouchThresholds ;
   qudt:hasQuantityKind quantitykind:Transmittance ;
-  qudt:hasQuantityKind quantitykind:TransmittanceDensity ;
   qudt:hasQuantityKind quantitykind:Turns ;
   qudt:hasQuantityKind quantitykind:VisionThresholds ;
   qudt:hasQuantityKind quantitykind:Voltage ;
@@ -527,7 +526,7 @@ soqk:SI
   qudt:systemDerivedQuantityKind quantitykind:AreaTemperature ;
   qudt:systemDerivedQuantityKind quantitykind:AreaThermalExpansion ;
   qudt:systemDerivedQuantityKind quantitykind:AreaTime ;
-  qudt:systemDerivedQuantityKind quantitykind:AuxillaryMagneticField ;
+  qudt:systemDerivedQuantityKind quantitykind:AuxiliaryMagneticField ;
   qudt:systemDerivedQuantityKind quantitykind:Capacitance ;
   qudt:systemDerivedQuantityKind quantitykind:CatalyticActivity ;
   qudt:systemDerivedQuantityKind quantitykind:CoefficientOfHeatTransfer ;
@@ -713,7 +712,7 @@ vaem:GMD_QUDT-SOQK
   dcterms:contributor "Steve Ray" ;
   dcterms:created "2016-07-04"^^xsd:date ;
   dcterms:creator "Ralph Hodgson" ;
-  dcterms:description "QUDT Systems of Quantity Kinds Vocabulary Version $$QUDT_VERSION$$"^^rdf:HTML ;
+  dcterms:description "QUDT Systems of Quantity Kinds Vocabulary Version $$QUDT_VERSION$$" ;
   dcterms:modified "1234-12-12T12:34:56Z"^^xsd:dateTime ;
   dcterms:rights "The QUDT Ontologies are issued under a Creative Commons Attribution 4.0 International License (CC BY 4.0), available at https://creativecommons.org/licenses/by/4.0/. Attribution should be made to QUDT.org" ;
   dcterms:subject "Systems of Quantity Kinds" ;
